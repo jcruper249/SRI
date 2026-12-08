@@ -18,3 +18,8 @@
 | Actividad 2.2 - Scripts| [Actividad 2.2](/Tema1/Activiadad2.2.md) |
 | Actividad 3 - Dir| [Actividad 3](/Tema1/Activiadad3.md)|
 | Actividad 4 - Expresiones regulares| [Actividad 4](/Tema1/Activiadad4.md)|
+| Actividad 5 -  Reescritura | [Actividad 5](/Tema1/Activiadad5.md) |
+| Actividad 6 - VirtualHost | [Actividad 6](/Tema1/Activiadad6.md) |
+| Actividad 7 - Autenticación | [Actividad 7](/Tema1/Activiadad7.md) |
+
+## Trabajo Primer Trimistre
