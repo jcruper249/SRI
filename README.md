@@ -21,6 +21,7 @@
 | Actividad 5 -  Reescritura | [Actividad 5](/Tema1/Activiadad5.md) |
 | Actividad 6 - VirtualHost | [Actividad 6](/Tema1/Activiadad6.md) |
 | Actividad 7 - Autenticación | [Actividad 7](/Tema1/Activiadad7.md) |
+| Actividad 8 - Authentication. Digest | [Actividad 8](/Tema1/Activiadad8.md) |
 
 ## Trabajo Primer Trimistre
 [Trabajo Primer Trimestre](https://github.com/jcruper249/Trabajo_1-_trimestre)
