@@ -64,6 +64,8 @@ Comprueba que responde abriendo `http://localhost` (debe salir la página por de
 sudo mkdir -p /var/www/html/grupo1 /var/www/html/grupo2
 ```
 
+![captura1](/img/Tema1/Act8/prac_aute(2)1.png)
+
 Creamos una página en cada uno para saber en cuál estamos:
 
 ```bash
@@ -71,6 +73,8 @@ echo '<h1>Zona privada de grupo1 (dominio1)</h1>' | sudo tee /var/www/html/grupo
 echo '<h1>Zona privada de grupo2 (dominio2)</h1>' | sudo tee /var/www/html/grupo2/index.html
 sudo chown -R www-data:www-data /var/www/html/grupo1 /var/www/html/grupo2
 ```
+
+![captura2](/img/Tema1/Act8/prac_aute(2)2.png)
 
 Antes de protegerlos, comprueba que se ven sin contraseña:
 
@@ -95,6 +99,8 @@ apache2ctl -M | grep digest
 ```
 
 Debe aparecer `auth_digest_module (shared)`.
+
+![captura3](/img/Tema1/Act8/prac_aute(2)3.png)
 
 [⬆ Volver al índice](#índice)
 
@@ -126,12 +132,16 @@ sudo htdigest -c /etc/apache2/.htdigest dominio1 usuario1
 sudo htdigest /etc/apache2/.htdigest dominio1 usuario2
 ```
 
+![captura4](/img/Tema1/Act8/prac_aute(2)4.png)
+
 ### 4.2 Usuarios del dominio2
 
 ```bash
 sudo htdigest /etc/apache2/.htdigest dominio2 usuario3
 sudo htdigest /etc/apache2/.htdigest dominio2 usuario4
 ```
+
+![captura5](/img/Tema1/Act8/prac_aute(2)5.png)
 
 Cada comando pide la contraseña dos veces (no se ve al escribirla).
 
@@ -143,6 +153,9 @@ sudo chmod 640 /etc/apache2/.htdigest
 sudo cat /etc/apache2/.htdigest
 ```
 
+- `chown root:www-data`: el dueño es `root` y el grupo `www-data` (el usuario con el que funciona Apache).
+- `chmod 640`: `root` puede leer y escribir, Apache solo leer y el resto de usuarios nada.
+
 Debe verse una línea por usuario con el formato `usuario:dominio:hash`:
 
 ```
@@ -152,41 +165,45 @@ usuario3:dominio2:c94e...
 usuario4:dominio2:07d2...
 ```
 
+![captura6](/img/Tema1/Act8/prac_aute(2)6.png)
+
 [⬆ Volver al índice](#índice)
 
 ---
 
 ## 5. Configurar el acceso a cada directorio
 
-Editamos el host virtual por defecto:
+La configuración se hace en el archivo principal de Apache, `apache2.conf`:
 
 ```bash
-sudo nano /etc/apache2/sites-available/000-default.conf
+sudo nano /etc/apache2/apache2.conf
 ```
 
-Añade estos dos bloques **dentro** de `<VirtualHost *:80>`, antes de `</VirtualHost>`:
+Busca los bloques `<Directory>` que ya trae el archivo (`<Directory />`, `<Directory /usr/share>` y `<Directory /var/www/>`) y añade estos dos bloques **justo debajo** de `<Directory /var/www/>`:
 
 ```apache
-    # grupo1: sólo usuarios del dominio1
-    <Directory /var/www/html/grupo1>
-        AuthType Digest
-        AuthName "dominio1"
-        AuthDigestDomain /grupo1/
-        AuthDigestProvider file
-        AuthUserFile /etc/apache2/.htdigest
-        Require valid-user
-    </Directory>
+# grupo1: sólo usuarios del dominio1
+<Directory /var/www/html/grupo1>
+    AuthType Digest
+    AuthName "dominio1"
+    AuthDigestDomain /grupo1/
+    AuthDigestProvider file
+    AuthUserFile /etc/apache2/.htdigest
+    Require valid-user
+</Directory>
 
-    # grupo2: sólo usuarios del dominio2
-    <Directory /var/www/html/grupo2>
-        AuthType Digest
-        AuthName "dominio2"
-        AuthDigestDomain /grupo2/
-        AuthDigestProvider file
-        AuthUserFile /etc/apache2/.htdigest
-        Require valid-user
-    </Directory>
+# grupo2: sólo usuarios del dominio2
+<Directory /var/www/html/grupo2>
+    AuthType Digest
+    AuthName "dominio2"
+    AuthDigestDomain /grupo2/
+    AuthDigestProvider file
+    AuthUserFile /etc/apache2/.htdigest
+    Require valid-user
+</Directory>
 ```
+
+> Al estar en `apache2.conf`, esta configuración se aplica a todo Apache: a cualquier sitio que sirva esos directorios. En este caso solo el host virtual por defecto usa `/var/www/html`.
 
 | Directiva | Para qué sirve |
 |---|---|
@@ -275,7 +292,7 @@ Esto demuestra que el usuario existe, pero no en ese dominio.
 | Problema | Causa probable / solución |
 |---|---|
 | `Invalid command 'AuthDigestProvider'` al hacer `configtest` | Falta el módulo: `sudo a2enmod auth_digest && sudo systemctl restart apache2`. |
-| No pide contraseña | Comprueba que los bloques `<Directory>` están dentro de `000-default.conf`, que el sitio está activo (`ls /etc/apache2/sites-enabled/`) y que has recargado Apache. |
+| No pide contraseña | Comprueba que los bloques `<Directory>` están en `apache2.conf` (y no dentro de otro bloque), que la ruta es exactamente `/var/www/html/grupo1` y que has recargado Apache. |
 | No deja entrar a nadie | El `AuthName` no coincide con el dominio de `htdigest` (distingue mayúsculas). Revísalo con `sudo cat /etc/apache2/.htdigest`. |
 | Error 500 al entrar | Apache no puede leer el fichero: revisa permisos (`root:www-data`, `640`) y `sudo tail /var/log/apache2/error.log`. |
 | Han desaparecido usuarios | Usaste `-c` más de una vez y se recreó el fichero. Vuelve a crearlos sin `-c`. |
