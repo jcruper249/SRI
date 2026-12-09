@@ -203,6 +203,8 @@ Busca los bloques `<Directory>` que ya trae el archivo (`<Directory />`, `<Direc
 </Directory>
 ```
 
+![captura7](/img/Tema1/Act8/prac_aute(2)7.png)
+
 > Al estar en `apache2.conf`, esta configuración se aplica a todo Apache: a cualquier sitio que sirva esos directorios. En este caso solo el host virtual por defecto usa `/var/www/html`.
 
 | Directiva | Para qué sirve |
@@ -237,8 +239,13 @@ Debe aparecer `Syntax OK`.
 |---|---|
 | `http://localhost/grupo1/` con `usuario1` | ✅ Entra |
 | `http://localhost/grupo1/` con `usuario3` | ❌ Vuelve a pedir la contraseña (401) |
+
+![captura8](/img/Tema1/Act8/prac_aute(2)8.png)
+
 | `http://localhost/grupo2/` con `usuario3` | ✅ Entra |
 | `http://localhost/grupo2/` con `usuario1` | ❌ Vuelve a pedir la contraseña (401) |
+
+![captura9](/img/Tema1/Act8/prac_aute(2)9.png)
 
 ### 6.2 Desde la terminal con curl
 
