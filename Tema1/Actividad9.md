@@ -70,6 +70,8 @@ dpkg -l | grep libaprutil1-dbd
 
 Debe aparecer `libaprutil1-dbd-mysql` con `ii` al principio (instalado).
 
+![Foto1](/img/Tema1/Act9/prac_aute(3)1.png)
+
 [⬆ Volver al índice](#índice)
 
 ---
@@ -93,6 +95,8 @@ Deben aparecer:
  dbd_module (shared)
  authn_dbd_module (shared)
 ```
+
+![Foto2](/img/Tema1/Act9/prac_aute(3)2.png)
 
 [⬆ Volver al índice](#índice)
 
@@ -121,6 +125,8 @@ CREATE TABLE usuarios (
 - `usuario`: nombre con el que se entra. Es clave primaria, así que no se puede repetir.
 - `clave`: **hash** de la contraseña (nunca la contraseña en texto plano).
 
+![Foto3](/img/Tema1/Act9/prac_aute(3)3.png)
+
 ### 3.2 Crear el usuario de MySQL para Apache
 
 Apache necesita un usuario de MySQL para hacer la consulta. Le damos **solo permiso de lectura** (`SELECT`) y **solo sobre esta base de datos**: así, aunque alguien consiguiera su contraseña, no podría modificar nada ni ver otras bases de datos.
@@ -130,6 +136,8 @@ CREATE USER 'apache_auth'@'localhost' IDENTIFIED BY 'ApacheAuth_2026!';
 GRANT SELECT ON apache_auth.* TO 'apache_auth'@'localhost';
 FLUSH PRIVILEGES;
 ```
+
+![Foto4](/img/Tema1/Act9/prac_aute(3)4.png)
 
 | Parte | Significado |
 |---|---|
@@ -148,6 +156,8 @@ SHOW GRANTS FOR 'apache_auth'@'localhost';
 EXIT;
 ```
 
+![Foto5](/img/Tema1/Act9/prac_aute(3)5.png)
+
 ### 3.3 Añadir usuarios a la tabla
 
 Las contraseñas se guardan cifradas. Generamos el hash con `htpasswd` (del paquete `apache2-utils`) usando **bcrypt** (`-B`):
@@ -156,6 +166,8 @@ Las contraseñas se guardan cifradas. Generamos el hash con `htpasswd` (del paqu
 htpasswd -nbB alumno1 Alumno1_clave
 htpasswd -nbB alumno2 Alumno2_clave
 ```
+
+![Foto6](/img/Tema1/Act9/prac_aute(3)6.png)
 
 | Opción | Significado |
 |---|---|
@@ -173,7 +185,7 @@ Copia **solo la parte de después de los dos puntos** (empieza por `$2y$`) e ins
 
 ```bash
 sudo mysql apache_auth
-```
+``
 
 ```sql
 INSERT INTO usuarios (usuario, clave) VALUES ('alumno1', '$2y$05$...hash_de_alumno1...');
@@ -181,6 +193,8 @@ INSERT INTO usuarios (usuario, clave) VALUES ('alumno2', '$2y$05$...hash_de_alum
 SELECT * FROM usuarios;
 EXIT;
 ```
+
+![Foto7](/img/Tema1/Act9/prac_aute(3)7.png)
 
 > Usa **comillas simples** alrededor del hash: así MySQL no interpreta los `$`.
 
@@ -197,6 +211,8 @@ sudo mkdir -p /var/www/html/privado
 echo '<h1>Zona privada: autenticado con MySQL (mod_authn_dbd)</h1>' | sudo tee /var/www/html/privado/index.html
 sudo chown -R www-data:www-data /var/www/html/privado
 ```
+
+![Foto8](/img/Tema1/Act9/prac_aute(3)8.png)
 
 Antes de protegerlo, comprueba que se ve sin contraseña en `http://localhost/privado/`.
 
@@ -231,6 +247,8 @@ DBDExptime 300
 </Directory>
 ```
 
+![Foto9](/img/Tema1/Act9/prac_aute(3)9.png)
+
 | Directiva | Para qué sirve |
 |---|---|
 | `DBDriver mysql` | Controlador de base de datos que se usa |
@@ -259,6 +277,8 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
+![Foto10](/img/Tema1/Act9/prac_aute(3)10.png)
+
 Debe aparecer `Syntax OK`.
 
 > **Alternativa:** también se puede poner todo este bloque al final de `/etc/apache2/apache2.conf`, como en la actividad 8. Con un archivo aparte es más fácil activarlo y desactivarlo (`a2enconf` / `a2disconf`).
@@ -279,6 +299,8 @@ Debe aparecer `Syntax OK`.
 | `http://localhost/privado/` con `alumno1` y una contraseña incorrecta | ❌ Vuelve a pedir la contraseña |
 | `http://localhost/privado/` con un usuario que no está en la tabla | ❌ Vuelve a pedir la contraseña |
 
+![Foto11](/img/Tema1/Act9/prac_aute(3)11.png)
+
 ### 6.2 Desde la terminal con curl
 
 ```bash
@@ -291,6 +313,8 @@ curl -I -u alumno1:Alumno1_clave http://localhost/privado/
 # Contraseña incorrecta → 401 Unauthorized
 curl -I -u alumno1:mal http://localhost/privado/
 ```
+
+![Foto12](/img/Tema1/Act9/prac_aute(3)12.png)
 
 ### 6.3 Añadir un usuario sin tocar Apache
 
@@ -315,6 +339,8 @@ Sin reiniciar Apache, `alumno3` ya puede entrar:
 curl -I -u alumno3:Alumno3_clave http://localhost/privado/
 ```
 
+![Foto13](/img/Tema1/Act9/prac_aute(3)13.png)
+
 Y si lo borras de la tabla, deja de poder entrar al momento:
 
 ```bash
@@ -326,6 +352,8 @@ sudo mysql apache_auth -e "DELETE FROM usuarios WHERE usuario = 'alumno3';"
 ```bash
 sudo tail /var/log/apache2/error.log
 ```
+
+![Foto14](/img/Tema1/Act9/prac_aute(3)14.png)
 
 Con un usuario que no existe aparece un mensaje parecido a:
 
