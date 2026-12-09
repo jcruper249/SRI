@@ -22,6 +22,7 @@
 | Actividad 6 - VirtualHost | [Actividad 6](/Tema1/Activiadad6.md) |
 | Actividad 7 - Autenticación | [Actividad 7](/Tema1/Activiadad7.md) |
 | Actividad 8 - Authentication. Digest | [Actividad 8](/Tema1/Activiadad8.md) |
+| Actividad 9 - Authentication. MySQL | [Actividad 9](/Tema1/Activiadad9.md) |
 
 ## Trabajo Primer Trimistre
 [Trabajo Primer Trimestre](https://github.com/jcruper249/Trabajo_1-_trimestre)
