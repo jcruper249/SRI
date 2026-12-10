@@ -126,7 +126,7 @@ sudo openssl req \
   -newkey rsa:2048 \
   -keyout /etc/ssl/private/apache-selfsigned.key \
   -out /etc/ssl/certs/apache-selfsigned.crt \
-  -subj "/C=ES/ST=Almeria/L=Almeria/O=IES/OU=IAW/CN=IP_PUBLICA/emailAddress=admin@iaw.com"
+  -subj "/C=ES/ST=Huelva/L=Huelva/O=IES/OU=IAW/CN=IP_PUBLICA/emailAddress=admin@iaw.com"
 ```
 
 | Opción | Significado |
